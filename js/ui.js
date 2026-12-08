@@ -9,7 +9,8 @@ import {
   STADIUM_PHOTOS,
   resolveTeamProfile,
   resolvePlayerProfile,
-  getOffsetDateISO
+  getOffsetDateISO,
+  formatMatchScore
 } from './data.js';
 import { sportsApi } from './api.js';
 import { icon, sportIcon } from './icons.js';
@@ -121,7 +122,7 @@ export function renderHeroBanner({ allMatches, starredIds, activeSport }) {
                       ${featured.status === 'live' ? '<span class="live-dot"></span>' : ''} ${escapeHtml(featured.liveClock)}
                     </span>
                     <div class="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                      ${featured.status === 'upcoming' ? 'VS' : `${featured.homeScore} - ${featured.awayScore}`}
+                      ${featured.status === 'upcoming' ? 'VS' : `${formatMatchScore(featured, 'home')} - ${formatMatchScore(featured, 'away')}`}
                     </div>
                     <p class="text-[10px] text-slate-400 mt-0.5 truncate">${escapeHtml(featured.periodDetail)}</p>
                   </div>
@@ -173,16 +174,38 @@ export function renderSportStrip(activeSport, allMatches) {
   }).join('');
 
   return `
-    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
-      ${pills}
+    <div class="sport-strip-shell mb-4">
       <button
         type="button"
-        data-open-sports-dir="true"
-        class="sport-pill flex-shrink-0 border-dashed"
-        title="Browse All 14 World Sports Directory"
+        data-sport-scroll="-1"
+        class="sport-scroll-btn"
+        aria-label="Scroll sports left"
+        title="Scroll sports left"
       >
-        ${icon('grid', 'w-4 h-4')}
-        <span>Directory</span>
+        ${icon('chevronLeft', 'w-4 h-4')}
+      </button>
+
+      <div id="sport-strip-scroller" class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar sport-strip-fade-right py-1 pr-4">
+        ${pills}
+        <button
+          type="button"
+          data-open-sports-dir="true"
+          class="sport-pill flex-shrink-0 border-dashed"
+          title="Browse All 14 World Sports Directory"
+        >
+          ${icon('grid', 'w-4 h-4')}
+          <span>Directory</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        data-sport-scroll="1"
+        class="sport-scroll-btn"
+        aria-label="Scroll sports right"
+        title="More sports"
+      >
+        ${icon('chevronRight', 'w-4 h-4')}
       </button>
     </div>
   `;
@@ -370,13 +393,17 @@ export function renderMatchCard(match, starredIds = []) {
   const isStarred = starredIds.includes(match.id);
   const isLive = match.status === 'live';
   const isUpcoming = match.status === 'upcoming';
+  const cardLeague = match.shortLeague || match.leagueName;
+  const cardVenue = match.shortVenue || match.venue;
+  const homeFormatted = formatMatchScore(match, 'home');
+  const awayFormatted = formatMatchScore(match, 'away');
 
   return `
     <article
       data-open-match="${match.id}"
       class="card-3d card-3d-interactive p-4 flex flex-col justify-between gap-3 relative"
     >
-      <!-- Top Row: Sport Icon + Region + League + Pulsing Live Badge + Star -->
+      <!-- Top Row: Sport Icon + Region + Short League + Pulsing Live Badge + Star -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-sky-theme flex-shrink-0" title="${escapeHtml(sport.name)}">${sportIcon(match.sport, 'w-3.5 h-3.5')}</span>
@@ -384,14 +411,15 @@ export function renderMatchCard(match, starredIds = []) {
           <button
             type="button"
             data-open-league="${match.leagueId}"
-            class="text-[11px] font-extrabold text-muted-theme hover:text-sky-theme truncate text-left"
+            title="${escapeHtml(match.leagueName)}"
+            class="text-[11px] font-extrabold text-muted-theme hover:text-sky-theme whitespace-nowrap text-left"
           >
-            ${escapeHtml(match.leagueName)}
+            ${escapeHtml(cardLeague)}
           </button>
         </div>
 
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] ${
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap ${
             isLive
               ? 'badge-live'
               : isUpcoming
@@ -427,8 +455,8 @@ export function renderMatchCard(match, starredIds = []) {
             </span>
             <span class="text-sm font-extrabold truncate">${escapeHtml(match.homeTeam.name)}</span>
           </div>
-          <span class="text-base sm:text-lg font-black tabular-nums ${isLive ? 'text-main' : isUpcoming ? 'text-muted-theme text-xs font-bold' : 'text-main'}">
-            ${isUpcoming ? match.kickoffTime : match.homeScore}
+          <span class="text-base sm:text-lg font-black tabular-nums whitespace-nowrap ${isLive ? 'text-main' : isUpcoming ? 'text-muted-theme text-xs font-bold' : 'text-main'}">
+            ${isUpcoming ? match.kickoffTime : escapeHtml(homeFormatted)}
           </span>
         </div>
 
@@ -439,17 +467,17 @@ export function renderMatchCard(match, starredIds = []) {
             </span>
             <span class="text-sm font-extrabold truncate">${escapeHtml(match.awayTeam.name)}</span>
           </div>
-          <span class="text-base sm:text-lg font-black tabular-nums ${isLive ? 'text-main' : isUpcoming ? 'text-muted-theme text-xs font-bold' : 'text-main'}">
-            ${isUpcoming ? 'EAT' : match.awayScore}
+          <span class="text-base sm:text-lg font-black tabular-nums whitespace-nowrap ${isLive ? 'text-main' : isUpcoming ? 'text-muted-theme text-xs font-bold' : 'text-main'}">
+            ${isUpcoming ? 'EAT' : escapeHtml(awayFormatted)}
           </span>
         </div>
       </div>
 
-      <!-- Footer: Period Breakdown, Venue & Match Center Link -->
+      <!-- Footer: Short Venue & Match Center Link -->
       <div class="pt-2.5 border-t border-theme flex items-center justify-between gap-2 text-[11px] text-muted-theme">
-        <div class="truncate">
-          <span class="font-semibold text-sub">${escapeHtml(match.periodDetail || match.venue)}</span>
-          ${match.periodDetail ? `<span class="mx-1">|</span><span>${escapeHtml(match.venue)}</span>` : ''}
+        <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
+          <span class="font-semibold text-sub whitespace-nowrap">${escapeHtml(cardVenue)}</span>
+          ${match.periodDetail ? `<span class="opacity-50">|</span><span class="truncate">${escapeHtml(match.periodDetail)}</span>` : ''}
         </div>
         <span class="font-extrabold text-sky-theme flex-shrink-0 inline-flex items-center gap-0.5">Center ${icon('arrowRight', 'w-3 h-3')}</span>
       </div>
@@ -539,8 +567,8 @@ export function renderMatchCenter(match, activeTab = 'overview', starredIds = []
                   ${escapeHtml(match.liveClock)}
                 </span>
               </div>
-              <div class="text-4xl sm:text-5xl font-black text-white tracking-tight tabular-nums">
-                ${match.status === 'upcoming' ? 'VS' : `${match.homeScore} : ${match.awayScore}`}
+              <div class="${match.sport === 'athletics' ? 'text-2xl sm:text-4xl' : 'text-4xl sm:text-5xl'} font-black text-white tracking-tight tabular-nums whitespace-nowrap">
+                ${match.status === 'upcoming' ? 'VS' : `${escapeHtml(formatMatchScore(match, 'home'))} : ${escapeHtml(formatMatchScore(match, 'away'))}`}
               </div>
               <p class="text-xs font-semibold text-[#5BA4D9]">${escapeHtml(match.periodDetail)}</p>
             </div>
@@ -683,17 +711,22 @@ function renderMcOverview(match) {
 
 function renderMcStats(match) {
   const stats = match.stats || [];
+  const homeBarColor = '#06B6D4'; // High-contrast Cyan
+  const awayBarColor = '#F59E0B'; // High-contrast Amber
+
   return `
     <div class="card-3d p-5 sm:p-6 max-w-3xl mx-auto space-y-5">
       <div class="flex items-center justify-between border-b border-theme pb-3">
         <div class="flex items-center gap-2">
+          <span class="h-3 w-3 rounded-full flex-shrink-0" style="background:${homeBarColor}"></span>
           <span class="team-crest h-7 w-7 text-[10px] text-white" style="background:${match.homeTeam.color}">${escapeHtml(match.homeTeam.short)}</span>
           <span class="text-xs sm:text-sm font-extrabold">${escapeHtml(match.homeTeam.name)}</span>
         </div>
-        <span class="text-xs font-extrabold uppercase tracking-wider text-muted-theme">Team Comparison</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-muted-theme hidden sm:inline">Team Comparison</span>
         <div class="flex items-center gap-2">
           <span class="text-xs sm:text-sm font-extrabold">${escapeHtml(match.awayTeam.name)}</span>
           <span class="team-crest h-7 w-7 text-[10px] text-white" style="background:${match.awayTeam.color}">${escapeHtml(match.awayTeam.short)}</span>
+          <span class="h-3 w-3 rounded-full flex-shrink-0" style="background:${awayBarColor}"></span>
         </div>
       </div>
 
@@ -708,13 +741,13 @@ function renderMcStats(match) {
                 return `
                   <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
-                      <span>${st.home}${st.unit || ''}</span>
+                      <span class="text-cyan-500">${st.home}${st.unit || ''}</span>
                       <span class="text-xs font-bold text-muted-theme">${escapeHtml(st.label)}</span>
-                      <span>${st.away}${st.unit || ''}</span>
+                      <span class="text-amber-500">${st.away}${st.unit || ''}</span>
                     </div>
-                    <div class="h-2.5 w-full rounded-full bg-slate-500/20 overflow-hidden flex gap-0.5">
-                      <div class="h-full rounded-l-full transition-all duration-500" style="width:${homePct}%; background:${match.homeTeam.color}"></div>
-                      <div class="h-full rounded-r-full transition-all duration-500" style="width:${awayPct}%; background:${match.awayTeam.color}"></div>
+                    <div class="h-2.5 w-full rounded-full bg-slate-500/20 overflow-hidden flex gap-1">
+                      <div class="h-full rounded-l-full transition-all duration-500" style="width:${homePct}%; background:${homeBarColor}"></div>
+                      <div class="h-full rounded-r-full transition-all duration-500" style="width:${awayPct}%; background:${awayBarColor}"></div>
                     </div>
                   </div>
                 `;
@@ -1019,10 +1052,10 @@ function renderMcFanZone(match, sport) {
             </button>
           </div>
 
-          <div class="h-2.5 rounded-full overflow-hidden flex bg-slate-500/20">
-            <div style="width:${homePct}%; background:${match.homeTeam.color}"></div>
+          <div class="h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-slate-500/20">
+            <div style="width:${homePct}%; background:#06B6D4"></div>
             ${sport.hasDraws ? `<div style="width:${drawPct}%; background:#64748B"></div>` : ''}
-            <div style="width:${awayPct}%; background:${match.awayTeam.color}"></div>
+            <div style="width:${awayPct}%; background:#F59E0B"></div>
           </div>
         </div>
 

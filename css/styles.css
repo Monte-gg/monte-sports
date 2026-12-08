@@ -487,6 +487,47 @@ body {
   animation: slideUpSheet 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Desktop Sport Strip Scroll Controls & Edge Fade Cue */
+.sport-strip-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sport-strip-fade-right {
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+}
+
+.sport-scroll-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 9999px;
+  background-color: var(--bg-card-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-crisp);
+  box-shadow: var(--shadow-3d-sm);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sport-scroll-btn:hover {
+  border-color: var(--border-active);
+  color: var(--accent-sky);
+  transform: scale(1.05);
+}
+
+@media (min-width: 768px) {
+  .sport-scroll-btn {
+    display: inline-flex;
+  }
+}
+
 /* Form Pills (W / D / L) */
 .form-pill {
   width: 22px;

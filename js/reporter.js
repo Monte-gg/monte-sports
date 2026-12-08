@@ -3,7 +3,7 @@
 // Zero emojis — crisp vector SVG icons & Monte Cobalt palette.
 // ============================================================================
 
-import { getOffsetDateISO, LEAGUES, SPORTS_CATALOG } from './data.js';
+import { getOffsetDateISO, LEAGUES, SPORTS_CATALOG, formatMatchScore } from './data.js';
 import { sportsApi } from './api.js';
 import { supabaseEngine } from './supabase.js';
 import { notifications } from './notifications.js';
@@ -62,7 +62,7 @@ export function renderReporterConsole(matches, selectedMatchId) {
     .map(
       (m) => `
       <option value="${m.id}" ${activeMatch?.id === m.id ? 'selected' : ''}>
-        [${m.status.toUpperCase()}] ${m.homeTeam.name} ${m.homeScore}-${m.awayScore} ${m.awayTeam.name} (${m.leagueName})
+        [${m.status.toUpperCase()}] ${m.homeTeam.name} ${formatMatchScore(m, 'home')}-${formatMatchScore(m, 'away')} ${m.awayTeam.name} (${m.shortLeague || m.leagueName})
       </option>`
     )
     .join('');
@@ -120,8 +120,8 @@ export function renderReporterConsole(matches, selectedMatchId) {
                   <div class="team-crest h-11 w-11 mx-auto text-white text-xs mb-1" style="background:${activeMatch.homeTeam.color}">${activeMatch.homeTeam.short}</div>
                   <p class="text-xs sm:text-sm font-extrabold truncate">${activeMatch.homeTeam.name}</p>
                 </div>
-                <div class="text-3xl sm:text-4xl font-black tracking-tight">
-                  ${activeMatch.homeScore} <span class="text-muted-theme text-xl">:</span> ${activeMatch.awayScore}
+                <div class="text-2xl sm:text-4xl font-black tracking-tight">
+                  ${formatMatchScore(activeMatch, 'home')} <span class="text-muted-theme text-xl">:</span> ${formatMatchScore(activeMatch, 'away')}
                 </div>
                 <div>
                   <div class="team-crest h-11 w-11 mx-auto text-white text-xs mb-1" style="background:${activeMatch.awayTeam.color}">${activeMatch.awayTeam.short}</div>
@@ -385,6 +385,7 @@ export async function createReporterFixtureFromForm(formData) {
     sport,
     leagueId: matchedLeague?.id || 'fkf-pl',
     leagueName,
+    shortLeague: leagueName.length > 22 ? leagueName.slice(0, 20).trim() : leagueName,
     country: isKenya ? 'Kenya' : 'International',
     regionCode: isKenya ? 'KE' : 'INTL',
     isKenya,
@@ -410,6 +411,7 @@ export async function createReporterFixtureFromForm(formData) {
     homeScore: 0,
     awayScore: 0,
     venue,
+    shortVenue: venue.split(',')[0].trim(),
     city: isKenya ? 'Kenya' : 'Main Arena',
     referee: 'Official Match Referee',
     weather: '23C | Matchday Conditions',

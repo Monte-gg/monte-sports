@@ -42,6 +42,8 @@ const ICONS = {
   close: `<line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>`,
   arrowLeft: `<line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/>`,
   arrowRight: `<line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/>`,
+  chevronLeft: `<polyline points="15 18 9 12 15 6"/>`,
+  chevronRight: `<polyline points="9 18 15 12 9 6"/>`,
   globe: `<circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>`,
   cardYellow: `<rect x="6" y="3" width="12" height="18" rx="2" fill="#F59E0B" stroke="#F59E0B"/>`,
   cardRed: `<rect x="6" y="3" width="12" height="18" rx="2" fill="#EF4444" stroke="#EF4444"/>`,

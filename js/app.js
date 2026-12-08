@@ -1,5 +1,5 @@
 // ============================================================================
-// MONTE SPORTS — Main Application Controller & Router (js/app.js)
+// MONTE SPORTS — Main Application Controller & Hash Router (js/app.js)
 // Zero emojis — crisp SVG icons, MONTE logo branding, and Dark/Light toggle.
 // ============================================================================
 
@@ -59,6 +59,7 @@ class MonteSportsApp {
 
     this.currentView = 'home';
     this.viewHistory = [];
+    this._isHandlingHash = false;
 
     this.activeSport = 'all';
     this.dateFilter = 'all';
@@ -77,10 +78,12 @@ class MonteSportsApp {
     this.activeSquadId = '';
     this.reporterSelectedMatchId = 'ms-fkf-001';
 
-    this.authTab = 'signin';
+    this.authTab = 'signin'; // 'signin' | 'signup' | 'forgot'
     this.signupSports = new Set(['football', 'rugby']);
     this.signupTeams = new Set(['gor-mahia', 'kenya-shujaa']);
     this.authError = '';
+    this.authSuccess = '';
+    this.authDraftEmail = '';
   }
 
   async init() {
@@ -141,11 +144,114 @@ class MonteSportsApp {
       }
     });
 
+    // Hash Router: initial deep-link parse + browser Back/Forward support
+    window.addEventListener('hashchange', () => this._applyRouteFromHash());
+    if (window.location.hash && window.location.hash !== '#') {
+      this._applyRouteFromHash();
+    } else {
+      this._syncHashFromState(true);
+    }
+
     this._updateHeaderAuthUI();
     this._updateNotificationBadge();
     this.render();
 
     setInterval(() => this._tickLiveMatchClocks(), APP_CONFIG.liveSimulationIntervalMs);
+  }
+
+  // ==========================================================================
+  // HASH ROUTER (#live, #standings, #squads, #news, #reporter, #match/<id>)
+  // ==========================================================================
+  _computeHashForState() {
+    if (this.currentView === 'match') {
+      return `#match/${encodeURIComponent(this.activeMatchId)}`;
+    }
+    if (this.currentView === 'leagues') {
+      return this.selectedLeagueId && this.selectedLeagueId !== 'fkf-pl'
+        ? `#standings/${encodeURIComponent(this.selectedLeagueId)}`
+        : '#standings';
+    }
+    if (this.currentView === 'predictions') return '#squads';
+    if (this.currentView === 'news') return '#news';
+    if (this.currentView === 'reporter') return '#reporter';
+    if (this.currentView === 'starred') return '#starred';
+    if (this.currentView === 'team' && this.activeTeamProfile) {
+      return `#team/${encodeURIComponent(this.activeTeamProfile.id)}`;
+    }
+    if (this.currentView === 'player' && this.activePlayerProfile) {
+      return `#player/${encodeURIComponent(this.activePlayerProfile.id || this.activePlayerProfile.name)}`;
+    }
+    return '#live';
+  }
+
+  _syncHashFromState(replace = false) {
+    if (this._isHandlingHash) return;
+    const targetHash = this._computeHashForState();
+    if (window.location.hash === targetHash) return;
+    if (replace && window.history?.replaceState) {
+      window.history.replaceState(null, '', targetHash);
+    } else {
+      window.location.hash = targetHash;
+    }
+  }
+
+  _applyRouteFromHash() {
+    // Skip when the hash already reflects current in-memory state (avoids losing team context / double render)
+    if (window.location.hash && window.location.hash === this._computeHashForState() && this._hasRenderedOnce) {
+      return;
+    }
+    this._hasRenderedOnce = true;
+    const raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+    this._isHandlingHash = true;
+
+    try {
+      if (!raw || raw === 'live' || raw === 'home') {
+        this.currentView = 'home';
+      } else if (raw === 'live-now') {
+        this.currentView = 'home';
+        this.statusFilter = 'live';
+      } else if (raw === 'standings' || raw === 'leagues' || raw.startsWith('standings/')) {
+        const parts = raw.split('/');
+        if (parts[1]) {
+          const decodedLeague = decodeURIComponent(parts[1]);
+          if (LEAGUES.some((l) => l.id === decodedLeague)) {
+            this.selectedLeagueId = decodedLeague;
+          }
+        }
+        this.currentView = 'leagues';
+      } else if (raw === 'squads' || raw === 'predictions') {
+        this.currentView = 'predictions';
+      } else if (raw === 'news') {
+        this.currentView = 'news';
+      } else if (raw === 'reporter') {
+        this.currentView = 'reporter';
+      } else if (raw === 'starred') {
+        this.currentView = 'starred';
+      } else if (raw.startsWith('match/')) {
+        const matchId = decodeURIComponent(raw.slice('match/'.length));
+        if (matchId) {
+          this.activeMatchId = matchId;
+          this.matchCenterTab = 'overview';
+          this.currentView = 'match';
+        }
+      } else if (raw.startsWith('team/')) {
+        const teamId = decodeURIComponent(raw.slice('team/'.length));
+        if (teamId) {
+          this.activeTeamProfile = resolveTeamProfile(teamId, teamId);
+          this.currentView = 'team';
+        }
+      } else if (raw.startsWith('player/')) {
+        const playerKey = decodeURIComponent(raw.slice('player/'.length));
+        if (playerKey) {
+          this.activePlayerProfile = resolvePlayerProfile(playerKey);
+          this.currentView = 'player';
+        }
+      }
+    } finally {
+      this._isHandlingHash = false;
+    }
+
+    this.render();
   }
 
   _loadPrefs() {
@@ -245,34 +351,61 @@ class MonteSportsApp {
     document.querySelectorAll('[data-mobile-tab]').forEach((el) => {
       const tab = el.getAttribute('data-mobile-tab');
       const active =
-        (tab === 'home' && this.currentView === 'home' && this.statusFilter !== 'live') ||
+        (tab === 'home' && ((this.currentView === 'home' && this.statusFilter !== 'live') || this.currentView === 'match')) ||
         (tab === 'live' && this.currentView === 'home' && this.statusFilter === 'live') ||
         (tab === 'starred' && this.currentView === 'starred');
       el.classList.toggle('text-sky-theme', active);
       el.classList.toggle('text-muted-theme', !active);
     });
 
+    // Keep 'Live Hub' highlighted when viewing either Dashboard ('home') or Match Center ('match')
     document.querySelectorAll('.nav-top-link').forEach((el) => {
       const v = el.getAttribute('data-nav-view');
-      const isActive = this.currentView === v;
+      const isActive =
+        v === 'home'
+          ? this.currentView === 'home' || this.currentView === 'match'
+          : this.currentView === v;
       el.classList.toggle('bg-[#0C5DA5]/20', isActive);
       el.classList.toggle('text-sky-theme', isActive);
     });
   }
 
   navigateTo(view, pushHistory = true) {
-    if (pushHistory && this.currentView !== view) {
+    if (pushHistory) {
       this.viewHistory.push(this.currentView);
     }
     this.currentView = view;
+    this._syncHashFromState(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     this.render();
   }
 
   navigateBack() {
-    const prev = this.viewHistory.pop() || 'home';
-    this.currentView = prev;
+    if (this.viewHistory.length > 0 && window.history.length > 1) {
+      this.viewHistory.pop();
+      window.history.back();
+      return;
+    }
+    this.currentView = 'home';
+    this._syncHashFromState(false);
     this.render();
+  }
+
+  _clearAndCloseSearch() {
+    const desktopInput = document.getElementById('global-search-input');
+    const desktopDropdown = document.getElementById('global-search-dropdown');
+    const mobileInput = document.getElementById('mobile-global-search-input');
+    const mobileResults = document.getElementById('mobile-search-results');
+    const mobileBar = document.getElementById('mobile-search-bar');
+
+    if (desktopInput) desktopInput.value = '';
+    if (desktopDropdown) {
+      desktopDropdown.innerHTML = '';
+      desktopDropdown.classList.add('hidden');
+    }
+    if (mobileInput) mobileInput.value = '';
+    if (mobileResults) mobileResults.innerHTML = '';
+    if (mobileBar) mobileBar.classList.add('hidden');
   }
 
   getFilteredMatches() {
@@ -559,6 +692,7 @@ class MonteSportsApp {
   openAuthModal(initialTab = 'signin') {
     this.authTab = initialTab;
     this.authError = '';
+    this.authSuccess = '';
     const backdrop = document.getElementById('auth-modal-backdrop');
     if (!backdrop) return;
     backdrop.classList.remove('hidden');
@@ -573,11 +707,73 @@ class MonteSportsApp {
     const container = document.getElementById('auth-stage-right');
     if (!container) return;
 
+    if (this.authTab === 'forgot') {
+      container.innerHTML = `
+        <div class="space-y-5 pr-8 sm:pr-6">
+          <div class="flex items-center justify-between">
+            <button
+              type="button"
+              data-auth-tab="signin"
+              class="text-xs font-extrabold text-sky-theme hover:underline inline-flex items-center gap-1.5"
+            >
+              ${icon('arrowLeft', 'w-3.5 h-3.5')}<span>Back to Sign In</span>
+            </button>
+          </div>
+
+          <div>
+            <h3 class="text-lg sm:text-xl font-black">Reset Your Password</h3>
+            <p class="text-xs text-muted-theme mt-1">
+              Enter the email address linked to your Monte Sports account and we will send you a password reset link.
+            </p>
+          </div>
+
+          ${
+            this.authError
+              ? `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-semibold text-rose-400">${escapeHtml(this.authError)}</div>`
+              : ''
+          }
+          ${
+            this.authSuccess
+              ? `<div class="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-semibold text-emerald-400">${escapeHtml(this.authSuccess)}</div>`
+              : ''
+          }
+
+          <form id="auth-forgot-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-sub mb-1">Email Address</label>
+              <input
+                name="resetEmail"
+                type="email"
+                value="${escapeHtml(this.authDraftEmail)}"
+                placeholder="fan@montesports.ke"
+                required
+                class="w-full rounded-xl bg-input border border-crisp px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5BA4D9]"
+              />
+            </div>
+
+            <button type="submit" class="w-full btn-3d-primary py-3 text-xs uppercase tracking-wider font-extrabold">
+              Send Password Reset Link
+            </button>
+          </form>
+
+          <button
+            type="button"
+            data-close-auth="true"
+            class="w-full py-2 text-xs font-bold text-muted-theme hover:text-main"
+          >
+            Continue as Guest (No Sign-In Required)
+          </button>
+        </div>
+      `;
+      return;
+    }
+
     const isSignup = this.authTab === 'signup';
+    const all14Sports = SPORTS_CATALOG.filter((s) => s.id !== 'all');
 
     container.innerHTML = `
       <div class="space-y-5">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between pr-10">
           <div class="inline-flex p-1 rounded-xl bg-elevated border border-theme">
             <button
               type="button"
@@ -594,7 +790,7 @@ class MonteSportsApp {
               Create Account
             </button>
           </div>
-          <button type="button" data-close-auth="true" class="text-xs font-bold text-muted-theme hover:text-main inline-flex items-center gap-1">
+          <button type="button" data-close-auth="true" class="hidden sm:inline-flex text-xs font-bold text-muted-theme hover:text-main items-center gap-1">
             <span>Continue as Guest</span>${icon('arrowRight', 'w-3.5 h-3.5')}
           </button>
         </div>
@@ -646,10 +842,17 @@ class MonteSportsApp {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-sub mb-1">Email Address</label>
-              <input name="email" type="email" placeholder="fan@montesports.ke" required class="w-full rounded-xl bg-input border border-crisp px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5BA4D9]" />
+              <input id="auth-email-input" name="email" type="email" value="${escapeHtml(this.authDraftEmail)}" placeholder="fan@montesports.ke" required class="w-full rounded-xl bg-input border border-crisp px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5BA4D9]" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-sub mb-1">Password</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-sub">Password</label>
+                ${
+                  !isSignup
+                    ? `<button type="button" data-auth-tab="forgot" class="text-[11px] font-bold text-sky-theme hover:underline">Forgot password?</button>`
+                    : ''
+                }
+              </div>
               <input name="password" type="password" minlength="6" placeholder="Minimum 6 characters" required class="w-full rounded-xl bg-input border border-crisp px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#5BA4D9]" />
             </div>
           </div>
@@ -658,10 +861,9 @@ class MonteSportsApp {
             isSignup
               ? `
             <div class="pt-1">
-              <label class="block text-xs font-extrabold text-sub mb-1.5">Pick Favorite Sports</label>
+              <label class="block text-xs font-extrabold text-sub mb-1.5">Pick Favorite Sports (All 14 Sports)</label>
               <div class="flex flex-wrap gap-1.5">
-                ${SPORTS_CATALOG.filter((s) => s.id !== 'all')
-                  .slice(0, 10)
+                ${all14Sports
                   .map((sp) => {
                     const active = this.signupSports.has(sp.id);
                     return `
@@ -746,7 +948,7 @@ class MonteSportsApp {
               <p class="text-[11px] text-muted-theme">MONTE SPORTS v${APP_CONFIG.version}</p>
             </div>
           </div>
-          <button type="button" id="close-more-drawer" class="h-8 w-8 rounded-xl btn-3d-secondary flex items-center justify-center text-xs font-black">X</button>
+          <button type="button" id="close-more-drawer" class="h-8 w-8 rounded-xl btn-3d-secondary flex items-center justify-center text-base font-black leading-none">&times;</button>
         </div>
 
         <div class="surface-3d-sm p-4 flex items-center justify-between gap-3">
@@ -791,7 +993,6 @@ class MonteSportsApp {
           </button>
         </div>
 
-        <!-- Theme Switch -->
         <div class="surface-3d-sm p-3.5 flex items-center justify-between">
           <div>
             <p class="text-xs font-extrabold">Dark &amp; Light Theme</p>
@@ -802,7 +1003,6 @@ class MonteSportsApp {
           </button>
         </div>
 
-        <!-- Notification Settings -->
         <div class="surface-3d-sm p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <p class="text-xs font-extrabold uppercase tracking-wider text-muted-theme">Alert Preferences</p>
@@ -889,9 +1089,9 @@ class MonteSportsApp {
       .slice(0, 3)
       .forEach((sp) => {
         results.push(`
-          <button type="button" data-search-pick-sport="${sp.id}" class="w-full p-2 rounded-xl hover:bg-slate-500/15 flex items-center justify-between text-xs text-left">
-            <span class="font-extrabold inline-flex items-center gap-2">${sportIcon(sp.id, 'w-3.5 h-3.5 text-sky-theme')} ${escapeHtml(sp.name)}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0C5DA5]/20 text-sky-theme">Sport Hub</span>
+          <button type="button" data-search-result="true" data-search-pick-sport="${sp.id}" class="w-full p-2 rounded-xl hover:bg-slate-500/15 flex items-center justify-between gap-2 text-xs text-left">
+            <span class="font-extrabold inline-flex items-center gap-2 truncate">${sportIcon(sp.id, 'w-3.5 h-3.5 text-sky-theme')} ${escapeHtml(sp.name)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0C5DA5]/20 text-sky-theme whitespace-nowrap flex-shrink-0">Sport Hub</span>
           </button>
         `);
       });
@@ -900,9 +1100,9 @@ class MonteSportsApp {
       .slice(0, 3)
       .forEach((lg) => {
         results.push(`
-          <button type="button" data-open-league="${lg.id}" class="w-full p-2 rounded-xl hover:bg-slate-500/15 flex items-center justify-between text-xs text-left">
-            <span class="font-extrabold inline-flex items-center gap-2"><span class="region-badge">${escapeHtml(lg.regionCode)}</span> ${escapeHtml(lg.name)}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0C5DA5]/20 text-sky-theme">League</span>
+          <button type="button" data-search-result="true" data-open-league="${lg.id}" class="w-full p-2 rounded-xl hover:bg-slate-500/15 flex items-center justify-between gap-2 text-xs text-left">
+            <span class="font-extrabold inline-flex items-center gap-2 truncate"><span class="region-badge">${escapeHtml(lg.regionCode)}</span> ${escapeHtml(lg.name)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0C5DA5]/20 text-sky-theme whitespace-nowrap flex-shrink-0">League</span>
           </button>
         `);
       });
@@ -912,12 +1112,12 @@ class MonteSportsApp {
       .slice(0, 4)
       .forEach((m) => {
         results.push(`
-          <button type="button" data-open-match="${m.id}" class="w-full p-2 rounded-xl hover:bg-slate-500/15 flex items-center justify-between text-xs text-left">
-            <div class="truncate pr-2">
+          <button type="button" data-search-result="true" data-open-match="${m.id}" class="w-full p-2 rounded-xl hover:bg-slate-500/15 flex items-center justify-between gap-3 text-xs text-left">
+            <div class="min-w-0 flex-1">
               <p class="font-extrabold truncate">${escapeHtml(m.homeTeam.name)} vs ${escapeHtml(m.awayTeam.name)}</p>
-              <p class="text-[10px] text-muted-theme truncate">${escapeHtml(m.leagueName)} | ${escapeHtml(m.venue)}</p>
+              <p class="text-[10px] text-muted-theme truncate">${escapeHtml(m.shortLeague || m.leagueName)} | ${escapeHtml(m.shortVenue || m.venue)}</p>
             </div>
-            <span class="text-[10px] font-black px-2 py-0.5 rounded ${m.status === 'live' ? 'badge-live' : 'bg-slate-500/20'}">${escapeHtml(m.liveClock)}</span>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded whitespace-nowrap flex-shrink-0 ${m.status === 'live' ? 'badge-live' : 'bg-slate-500/20'}">${escapeHtml(m.liveClock)}</span>
           </button>
         `);
       });
@@ -928,9 +1128,9 @@ class MonteSportsApp {
         if (pl.name.toLowerCase().includes(q) && !seenPlayers.has(pl.name)) {
           seenPlayers.add(pl.name);
           results.push(`
-            <button type="button" data-open-player="${escapeHtml(pl.name)}" data-player-team="${escapeHtml(tm.name)}" class="w-full p-2 rounded-xl hover:bg-slate-500/15 flex items-center justify-between text-xs text-left">
-              <span class="font-extrabold">${escapeHtml(pl.name)} <span class="text-muted-theme font-normal">(${escapeHtml(tm.name)})</span></span>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-[#0C5DA5]/20 text-sky-theme">Player</span>
+            <button type="button" data-search-result="true" data-open-player="${escapeHtml(pl.name)}" data-player-team="${escapeHtml(tm.name)}" class="w-full p-2 rounded-xl hover:bg-slate-500/15 flex items-center justify-between gap-2 text-xs text-left">
+              <span class="font-extrabold truncate">${escapeHtml(pl.name)} <span class="text-muted-theme font-normal">(${escapeHtml(tm.name)})</span></span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-[#0C5DA5]/20 text-sky-theme whitespace-nowrap flex-shrink-0">Player</span>
             </button>
           `);
         }
@@ -965,7 +1165,7 @@ class MonteSportsApp {
       <div class="relative h-56 sm:h-64 bg-black">
         <img src="${item.image}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-        <button type="button" id="close-news-modal" class="absolute top-3 right-3 h-9 w-9 rounded-xl bg-black/80 text-white flex items-center justify-center text-xs font-black">X</button>
+        <button type="button" id="close-news-modal" class="absolute top-3 right-3 h-9 w-9 rounded-xl bg-black/80 text-white flex items-center justify-center text-lg font-black leading-none">&times;</button>
         <div class="absolute bottom-4 left-5 right-5 text-white">
           <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#0C5DA5]">${escapeHtml(item.category)}</span>
           <h2 class="text-lg sm:text-xl font-black mt-2 leading-snug">${escapeHtml(item.title)}</h2>
@@ -1026,6 +1226,18 @@ class MonteSportsApp {
         this.openMoreDrawer();
       } else {
         this.openAuthModal('signin');
+      }
+    });
+
+    // Global Escape Key Handler for Modals, Drawers & Dropdowns
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.closeAuthModal();
+        this.closeSportsDirectory();
+        this.closeMoreDrawer();
+        document.getElementById('news-modal-backdrop')?.classList.add('hidden');
+        document.getElementById('notif-dropdown-panel')?.classList.add('hidden');
+        document.getElementById('global-search-dropdown')?.classList.add('hidden');
       }
     });
 
@@ -1097,6 +1309,20 @@ class MonteSportsApp {
         return;
       }
 
+      // Desktop Sport Strip Chevron Scroll Buttons
+      const sportScrollBtn = target.closest('[data-sport-scroll]');
+      if (sportScrollBtn) {
+        const dir = Number(sportScrollBtn.getAttribute('data-sport-scroll')) || 1;
+        const scroller = document.getElementById('sport-strip-scroller');
+        scroller?.scrollBy({ left: dir * 300, behavior: 'smooth' });
+        return;
+      }
+
+      // Clear search input & close dropdown automatically whenever any search result item is clicked
+      if (target.closest('[data-search-result]')) {
+        this._clearAndCloseSearch();
+      }
+
       const starBtn = target.closest('[data-toggle-star]');
       if (starBtn) {
         e.stopPropagation();
@@ -1119,8 +1345,7 @@ class MonteSportsApp {
         e.stopPropagation();
         this.selectedLeagueId = leagueBtn.getAttribute('data-open-league') || 'fkf-pl';
         this.leagueSubTab = 'standings';
-        document.getElementById('global-search-dropdown')?.classList.add('hidden');
-        document.getElementById('mobile-search-bar')?.classList.add('hidden');
+        this._clearAndCloseSearch();
         this.navigateTo('leagues');
         return;
       }
@@ -1158,8 +1383,7 @@ class MonteSportsApp {
         const pname = playerBtn.getAttribute('data-open-player');
         const pteam = playerBtn.getAttribute('data-player-team') || '';
         this.activePlayerProfile = resolvePlayerProfile(pname, pteam);
-        document.getElementById('global-search-dropdown')?.classList.add('hidden');
-        document.getElementById('mobile-search-bar')?.classList.add('hidden');
+        this._clearAndCloseSearch();
         this.navigateTo('player');
         return;
       }
@@ -1171,8 +1395,7 @@ class MonteSportsApp {
           this.activeMatchId = mid;
           this.matchCenterTab = 'overview';
           document.getElementById('notif-dropdown-panel')?.classList.add('hidden');
-          document.getElementById('global-search-dropdown')?.classList.add('hidden');
-          document.getElementById('mobile-search-bar')?.classList.add('hidden');
+          this._clearAndCloseSearch();
           this.navigateTo('match');
           return;
         }
@@ -1238,8 +1461,7 @@ class MonteSportsApp {
       const searchSport = target.closest('[data-search-pick-sport]');
       if (searchSport) {
         this.activeSport = searchSport.getAttribute('data-search-pick-sport');
-        document.getElementById('global-search-dropdown')?.classList.add('hidden');
-        document.getElementById('mobile-search-bar')?.classList.add('hidden');
+        this._clearAndCloseSearch();
         this.navigateTo('home');
         return;
       }
@@ -1364,6 +1586,7 @@ class MonteSportsApp {
       const selLeaguePage = target.closest('[data-select-league-page]');
       if (selLeaguePage) {
         this.selectedLeagueId = selLeaguePage.getAttribute('data-select-league-page');
+        this._syncHashFromState(true);
         this.render();
         return;
       }
@@ -1446,8 +1669,11 @@ class MonteSportsApp {
 
       const authTabBtn = target.closest('[data-auth-tab]');
       if (authTabBtn) {
+        const typedEmail = document.getElementById('auth-email-input')?.value;
+        if (typedEmail) this.authDraftEmail = typedEmail;
         this.authTab = authTabBtn.getAttribute('data-auth-tab');
         this.authError = '';
+        this.authSuccess = '';
         this._renderAuthStageRight();
         return;
       }
@@ -1521,6 +1747,8 @@ class MonteSportsApp {
           restored.focus();
           restored.setSelectionRange(pos, pos);
         }
+      } else if (e.target.id === 'auth-email-input') {
+        this.authDraftEmail = e.target.value;
       }
     });
 
@@ -1541,6 +1769,25 @@ class MonteSportsApp {
 
     document.addEventListener('submit', async (e) => {
       const form = e.target;
+
+      if (form.id === 'auth-forgot-form') {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const resetEmail = String(fd.get('resetEmail') || '').trim();
+        this.authDraftEmail = resetEmail;
+        try {
+          await supabaseEngine.resetPasswordForEmail(resetEmail);
+          this.authError = '';
+          this.authSuccess = `Password reset instructions have been sent to ${resetEmail}. Check your inbox to set a new password.`;
+          notifications.showToast('Reset Link Sent', `Check ${resetEmail} for password reset instructions.`, 'success');
+          this._renderAuthStageRight();
+        } catch (err) {
+          this.authSuccess = '';
+          this.authError = err?.message || 'Unable to send reset email right now.';
+          this._renderAuthStageRight();
+        }
+        return;
+      }
 
       if (form.id === 'auth-email-form') {
         e.preventDefault();

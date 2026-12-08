@@ -315,6 +315,23 @@ class SupabaseEngine {
     return { redirected: false, user: demoGoogleUser };
   }
 
+  // Password Reset (Supabase Cloud + Graceful Local Mode)
+  async resetPasswordForEmail(email) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      throw new Error('Please enter a valid email address to reset your password.');
+    }
+
+    if (this.isCloudConnected && this.client) {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await this.client.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
+      if (error) throw error;
+      return { mode: 'supabase', email: cleanEmail };
+    }
+
+    return { mode: 'local', email: cleanEmail };
+  }
+
   async signOut() {
     localStorage.removeItem(APP_CONFIG.storageKeys.AUTH_LOCAL);
     if (this.isCloudConnected && this.client) {
