@@ -1,0 +1,24 @@
+{
+  "name": "MONTE SPORTS - All-Sports Live Hub",
+  "short_name": "Monte Sports",
+  "description": "Live scores, FKF Premier League, Kenya Shujaa, EPL, NBA, 14+ world sports, standings, predictions and realtime match center.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#05070A",
+  "theme_color": "#05070A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/monte-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

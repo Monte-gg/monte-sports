@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 56" fill="none">
+  <defs>
+    <linearGradient id="msShieldGrad" x1="4" y1="4" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="52%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="msInnerGrad" x1="10" y1="10" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="msBoltGrad" x1="14" y1="14" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <path d="M26 3L47 9.5V26.5C47 39.2 38.1 48.9 26 53C13.9 48.9 5 39.2 5 26.5V9.5L26 3Z" fill="url(#msShieldGrad)"/>
+  <path d="M26 5.4L44.6 11.2V26.4C44.6 37.8 36.7 46.5 26 50.4C15.3 46.5 7.4 37.8 7.4 26.4V11.2L26 5.4Z" fill="url(#msInnerGrad)" stroke="#60A5FA" stroke-opacity="0.5" stroke-width="1"/>
+  <path d="M14.5 36V19.5L21.5 28.5L26 22.5L30.5 28.5L37.5 19.5V36" stroke="url(#msBoltGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 14.5C21.8 11.8 30.2 11.8 36 14.5" stroke="#38BDF8" stroke-opacity="0.9" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="26" cy="41.5" r="2.3" fill="#22C55E"/>
+  <text x="58" y="27" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="21" letter-spacing="1.2" fill="#3B82F6">MONTE</text>
+  <text x="148" y="27" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="21" letter-spacing="1.2" fill="#0EA5E9">SPORTS</text>
+  <rect x="59" y="34" width="32" height="3" rx="1.5" fill="#22C55E"/>
+  <text x="97" y="38.5" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="9.2" letter-spacing="2.2" fill="#64748B">ALL-SPORTS LIVE HUB</text>
+</svg>

@@ -1,0 +1,15 @@
+{
+  "appId": "com.montesports.livehub",
+  "appName": "Monte Sports",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0B1120"
+    }
+  }
+}

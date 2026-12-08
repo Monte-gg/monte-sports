@@ -1,0 +1,504 @@
+/* ==========================================================================
+   MONTE SPORTS — 3D-Depth Visual Design System
+   Palette matched directly to the official MONTE Ink-Splash Logo:
+   - Obsidian Dark: #05070A pitch black, #0D131C charcoal ink cards, #1D78C1 / #5BA4D9 ink blue
+   - Monte Ice Light: #EEF2F6 crisp slate-ice, #FFFFFF pure white cards, #0C5DA5 deep ink blue
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #05070A;
+  --bg-canvas-subtle: #090D13;
+  --bg-card: #0D131C;
+  --bg-card-elevated: #141D29;
+  --bg-card-hover: #192434;
+  --bg-input: #080C12;
+  --bg-nav: rgba(5, 7, 10, 0.90);
+  --bg-pill: rgba(20, 29, 41, 0.88);
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #D4DCE6;
+  --text-muted: #8E9BAE;
+  --text-dim: #5E6B7E;
+
+  --accent-primary: #0C5DA5;
+  --accent-primary-hover: #1D78C1;
+  --accent-sky: #5BA4D9;
+  --accent-sky-soft: rgba(91, 164, 217, 0.15);
+  --accent-royal-soft: rgba(12, 93, 165, 0.22);
+  --accent-live: #E11D48;
+  --accent-live-soft: rgba(225, 29, 72, 0.18);
+  --accent-win: #10B981;
+  --accent-gold: #F59E0B;
+  --accent-kenya: #1D78C1;
+
+  --border-subtle: rgba(142, 155, 174, 0.16);
+  --border-crisp: rgba(142, 155, 174, 0.28);
+  --border-specular: rgba(255, 255, 255, 0.12);
+  --border-active: rgba(91, 164, 217, 0.65);
+
+  /* Layered 3D Elevation Shadows */
+  --shadow-3d-sm:
+    0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
+    0 4px 10px -2px rgba(0, 0, 0, 0.72),
+    0 2px 4px -1px rgba(0, 0, 0, 0.55);
+
+  --shadow-3d-md:
+    0 1px 0 0 rgba(255, 255, 255, 0.12) inset,
+    0 -1px 0 0 rgba(0, 0, 0, 0.65) inset,
+    0 14px 28px -6px rgba(0, 0, 0, 0.82),
+    0 4px 10px -2px rgba(0, 0, 0, 0.6);
+
+  --shadow-3d-hover:
+    0 1px 0 0 rgba(91, 164, 217, 0.35) inset,
+    0 18px 36px -8px rgba(0, 0, 0, 0.88),
+    0 6px 16px -3px rgba(29, 120, 193, 0.30);
+
+  --shadow-3d-button:
+    0 1px 0 0 rgba(255, 255, 255, 0.28) inset,
+    0 -2px 0 0 rgba(0, 0, 0, 0.45) inset,
+    0 8px 18px -4px rgba(12, 93, 165, 0.58);
+
+  --hero-overlay: linear-gradient(125deg, rgba(5, 7, 10, 0.94) 0%, rgba(13, 19, 28, 0.82) 52%, rgba(5, 7, 10, 0.93) 100%);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #EEF2F6;
+  --bg-canvas-subtle: #E1E8F0;
+  --bg-card: #FFFFFF;
+  --bg-card-elevated: #F5F8FB;
+  --bg-card-hover: #FFFFFF;
+  --bg-input: #F5F8FB;
+  --bg-nav: rgba(255, 255, 255, 0.93);
+  --bg-pill: rgba(238, 242, 246, 0.96);
+
+  --text-primary: #070A0F;
+  --text-secondary: #263241;
+  --text-muted: #5A687A;
+  --text-dim: #8C99AA;
+
+  --accent-primary: #0C5DA5;
+  --accent-primary-hover: #094A84;
+  --accent-sky: #0C5DA5;
+  --accent-sky-soft: rgba(12, 93, 165, 0.11);
+  --accent-royal-soft: rgba(29, 120, 193, 0.11);
+  --accent-live: #DC2626;
+  --accent-live-soft: rgba(220, 38, 38, 0.11);
+  --accent-win: #059669;
+  --accent-gold: #D97706;
+  --accent-kenya: #0C5DA5;
+
+  --border-subtle: rgba(7, 10, 15, 0.09);
+  --border-crisp: rgba(7, 10, 15, 0.16);
+  --border-specular: rgba(255, 255, 255, 0.98);
+  --border-active: rgba(12, 93, 165, 0.55);
+
+  --shadow-3d-sm:
+    0 1px 0 0 rgba(255, 255, 255, 0.98) inset,
+    0 3px 8px -2px rgba(7, 10, 15, 0.08),
+    0 1px 3px 0 rgba(7, 10, 15, 0.05);
+
+  --shadow-3d-md:
+    0 1px 0 0 rgba(255, 255, 255, 1) inset,
+    0 -1px 0 0 rgba(7, 10, 15, 0.05) inset,
+    0 12px 26px -6px rgba(7, 10, 15, 0.11),
+    0 3px 8px -2px rgba(7, 10, 15, 0.06);
+
+  --shadow-3d-hover:
+    0 1px 0 0 rgba(255, 255, 255, 1) inset,
+    0 18px 32px -8px rgba(12, 93, 165, 0.20),
+    0 6px 14px -3px rgba(7, 10, 15, 0.08);
+
+  --shadow-3d-button:
+    0 1px 0 0 rgba(255, 255, 255, 0.35) inset,
+    0 -2px 0 0 rgba(7, 10, 15, 0.24) inset,
+    0 8px 18px -4px rgba(12, 93, 165, 0.38);
+
+  --hero-overlay: linear-gradient(125deg, rgba(5, 7, 10, 0.91) 0%, rgba(12, 24, 38, 0.78) 55%, rgba(5, 7, 10, 0.91) 100%);
+  color-scheme: light;
+}
+
+/* Base Reset & Typography */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.22s ease, color 0.22s ease;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Theme Utility Helpers */
+.bg-canvas { background-color: var(--bg-canvas); }
+.bg-card { background-color: var(--bg-card); }
+.bg-elevated { background-color: var(--bg-card-elevated); }
+.bg-input { background-color: var(--bg-input); }
+.text-main { color: var(--text-primary); }
+.text-sub { color: var(--text-secondary); }
+.text-muted-theme { color: var(--text-muted); }
+.text-sky-theme { color: var(--accent-sky); }
+.border-theme { border-color: var(--border-subtle); }
+.border-crisp { border-color: var(--border-crisp); }
+
+/* Official MONTE Logo Frame */
+.monte-logo-frame {
+  background-color: #000000;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(91, 164, 217, 0.42);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* 3D Elevated Surface Cards */
+.card-3d {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-3d-md);
+  border-radius: 1rem;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              background-color 0.2s ease;
+}
+
+.card-3d-interactive {
+  cursor: pointer;
+}
+
+.card-3d-interactive:hover {
+  transform: translateY(-2.5px);
+  background-color: var(--bg-card-hover);
+  border-color: var(--border-active);
+  box-shadow: var(--shadow-3d-hover);
+}
+
+.card-3d-interactive:active {
+  transform: translateY(0.5px);
+}
+
+.surface-3d-sm {
+  background-color: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-3d-sm);
+  border-radius: 0.75rem;
+}
+
+/* Tactile 3D Buttons (Monte Cobalt & Ink Blue) */
+.btn-3d-primary {
+  background: linear-gradient(180deg, #1D78C1 0%, #0C5DA5 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(91, 164, 217, 0.55);
+  box-shadow: var(--shadow-3d-button);
+  border-radius: 0.75rem;
+  font-weight: 700;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-3d-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-3d-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-3d-secondary {
+  background-color: var(--bg-card-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-crisp);
+  box-shadow: var(--shadow-3d-sm);
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: all 0.16s ease;
+}
+
+.btn-3d-secondary:hover {
+  border-color: var(--border-active);
+  transform: translateY(-1px);
+}
+
+.btn-3d-secondary:active {
+  transform: translateY(1px);
+}
+
+/* Prominent Dark / Light Theme Pill Toggle */
+.theme-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 9999px;
+  background-color: var(--bg-card-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-crisp);
+  box-shadow: var(--shadow-3d-sm);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.theme-switch-pill:hover {
+  border-color: var(--border-active);
+  transform: translateY(-1px);
+}
+
+/* Glass Sticky Bars */
+.glass-nav {
+  background-color: var(--bg-nav);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.glass-bottom-nav {
+  background-color: var(--bg-nav);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border-crisp);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Photographic Stadium Banners */
+.stadium-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(91, 164, 217, 0.25);
+  box-shadow: var(--shadow-3d-md);
+  background-color: #05070A;
+  color: #FFFFFF;
+}
+
+.stadium-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.7s ease;
+}
+
+.stadium-hero:hover .stadium-hero-bg {
+  transform: scale(1.025);
+}
+
+.stadium-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-overlay);
+}
+
+/* Live Pulsing Badge & Dot */
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.65);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(225, 29, 72, 0);
+  }
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #E11D48;
+  display: inline-block;
+  animation: livePulse 1.6s infinite;
+}
+
+.badge-live {
+  background-color: var(--accent-live-soft);
+  color: #FB7185;
+  border: 1px solid rgba(225, 29, 72, 0.4);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="light"] .badge-live {
+  color: #BE123C;
+}
+
+/* Sport & Filter Pills */
+.sport-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  padding: 0.5rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-3d-sm);
+  transition: all 0.16s ease;
+  cursor: pointer;
+}
+
+.sport-pill:hover {
+  border-color: var(--border-active);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.sport-pill.active {
+  background: linear-gradient(135deg, #0C5DA5 0%, #1D78C1 100%);
+  color: #FFFFFF;
+  border-color: rgba(120, 188, 235, 0.6);
+  box-shadow: 0 6px 16px -3px rgba(12, 93, 165, 0.55);
+}
+
+/* Monte Ink Accent Ribbon */
+.monte-ink-ribbon {
+  background: linear-gradient(90deg, #05070A 0%, #0C5DA5 35%, #5BA4D9 68%, #FFFFFF 100%);
+  height: 3px;
+  border-radius: 999px;
+}
+
+/* Country / Region Code Badge (replaces flag emojis) */
+.region-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.12rem 0.42rem;
+  border-radius: 0.35rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background-color: var(--accent-sky-soft);
+  color: var(--accent-sky);
+  border: 1px solid rgba(91, 164, 217, 0.3);
+}
+
+/* Horizontal Scroll Containers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(142, 155, 174, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(91, 164, 217, 0.5);
+}
+
+/* Tactical Pitch / Court Visual Container */
+.tactical-pitch {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(29, 120, 193, 0.18), transparent 70%),
+    repeating-linear-gradient(
+      0deg,
+      #0B2239 0px,
+      #0B2239 36px,
+      #0E2B47 36px,
+      #0E2B47 72px
+    );
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-radius: 1rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.65);
+}
+
+.tactical-court {
+  background: linear-gradient(180deg, #102338 0%, #0C1A2A 50%, #102338 100%);
+  border: 2px solid rgba(91, 164, 217, 0.45);
+  border-radius: 1rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.6);
+}
+
+/* Team Crest Shield */
+.team-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  border-radius: 0.65rem;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.28) inset, 0 3px 7px rgba(0, 0, 0, 0.45);
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* Slide-up Drawer & Modal Transitions */
+@keyframes fadeScaleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-enter {
+  animation: fadeScaleIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.drawer-sheet {
+  animation: slideUpSheet 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Form Pills (W / D / L) */
+.form-pill {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.form-W { background-color: #0C5DA5; }
+.form-D { background-color: #475569; }
+.form-L { background-color: #BE123C; }

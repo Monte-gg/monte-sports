@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070A" />
+  <meta name="description" content="MONTE SPORTS — All-Sports Live Hub covering 14+ world sports, FKF Premier League, Kenya Shujaa, Kip Keino Classic, WRC Safari Rally, EPL, UCL, NBA & real-time match centers." />
+  <title>MONTE SPORTS — All-Sports Live Hub</title>
+
+  <!-- Favicon & PWA Manifest -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="./assets/monte-logo.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- Preload Theme from localStorage (monte_sports_theme) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('monte_sports_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Inter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Monte Sports 3D-Depth Design System -->
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="antialiased selection:bg-[#0C5DA5] selection:text-white">
+
+  <!-- ========================================================================
+       STICKY TOP NAVBAR (Official MONTE Logo + Global Search + Theme Switch)
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2.5">
+      <!-- Official MONTE Logo + Wordmark -->
+      <button type="button" data-nav-view="home" class="flex items-center gap-2.5 focus:outline-none flex-shrink-0 text-left" aria-label="Monte Sports Home">
+        <span class="monte-logo-frame h-10 w-10 sm:h-11 sm:w-11 block">
+          <img src="./assets/monte-logo.jpg" alt="MONTE Logo" class="h-full w-full object-cover" />
+        </span>
+        <span class="leading-none">
+          <span class="block text-sm sm:text-base font-black tracking-wider">
+            <span class="text-main">MONTE</span> <span class="text-sky-theme">SPORTS</span>
+          </span>
+          <span class="hidden sm:block text-[9px] font-extrabold tracking-[0.2em] text-muted-theme uppercase mt-0.5">All-Sports Live Hub</span>
+        </span>
+      </button>
+
+      <!-- Desktop Global Search Bar -->
+      <div class="relative flex-1 max-w-md hidden md:block">
+        <input
+          id="global-search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Search teams, leagues, players, venues or sports..."
+          class="w-full rounded-2xl bg-input border border-crisp pl-10 pr-4 py-2 text-xs font-semibold text-main placeholder:text-slate-400 focus:outline-none focus:border-[#5BA4D9] transition"
+        />
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-theme pointer-events-none">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="7"/></svg>
+        </span>
+
+        <div
+          id="global-search-dropdown"
+          class="hidden absolute left-0 right-0 top-11 card-3d p-2.5 max-h-96 overflow-y-auto z-50"
+        ></div>
+      </div>
+
+      <!-- Desktop Primary View Links -->
+      <nav class="hidden xl:flex items-center gap-1">
+        <button type="button" data-nav-view="home" class="nav-top-link px-3 py-1.5 rounded-xl text-xs font-extrabold transition">Live Hub</button>
+        <button type="button" data-nav-view="leagues" class="nav-top-link px-3 py-1.5 rounded-xl text-xs font-extrabold transition">Standings</button>
+        <button type="button" data-nav-view="predictions" class="nav-top-link px-3 py-1.5 rounded-xl text-xs font-extrabold transition">Squads</button>
+        <button type="button" data-nav-view="news" class="nav-top-link px-3 py-1.5 rounded-xl text-xs font-extrabold transition">News</button>
+        <button type="button" data-nav-view="reporter" class="nav-top-link px-3 py-1.5 rounded-xl text-xs font-extrabold transition text-sky-theme inline-flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+          <span>Reporter</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions: Guest/Member Pill, Search, Notifications Bell, Dark/Light Theme Toggle, Sign In -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span
+          id="member-status-pill"
+          class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-500/15 text-sub border border-theme"
+        >
+          <span class="h-2 w-2 rounded-full bg-[#5BA4D9]"></span>
+          <span>Guest Mode</span>
+        </span>
+
+        <!-- Mobile Quick Search Trigger -->
+        <button
+          type="button"
+          id="mobile-search-toggle"
+          class="md:hidden h-9 w-9 rounded-xl btn-3d-secondary flex items-center justify-center"
+          aria-label="Search"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="7"/></svg>
+        </button>
+
+        <!-- Notification Bell & Dropdown -->
+        <div class="relative">
+          <button
+            type="button"
+            id="notif-bell-btn"
+            class="h-9 w-9 rounded-xl btn-3d-secondary flex items-center justify-center relative"
+            aria-label="Notifications"
+            title="Score and Kickoff Alerts"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span
+              id="notif-unread-badge"
+              class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow"
+            >0</span>
+          </button>
+
+          <div
+            id="notif-dropdown-panel"
+            class="hidden absolute right-0 mt-2 w-80 sm:w-96 card-3d p-4 z-50 space-y-3"
+          ></div>
+        </div>
+
+        <!-- Prominent Dark / Light Theme Pill Toggle -->
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="theme-switch-pill"
+          aria-label="Toggle Dark or Light Theme"
+          title="Toggle Dark or Light Theme"
+        >
+          <span id="theme-toggle-icon" class="flex items-center"></span>
+          <span id="theme-toggle-label">Light</span>
+        </button>
+
+        <!-- Sign In / Account Button -->
+        <button
+          type="button"
+          id="header-auth-btn"
+          class="btn-3d-primary px-3.5 py-2 text-xs whitespace-nowrap"
+        >
+          Sign In
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Mobile Search Bar -->
+    <div id="mobile-search-bar" class="hidden md:hidden px-3 pb-3 border-t border-theme pt-2.5">
+      <div class="relative">
+        <input
+          id="mobile-global-search-input"
+          type="search"
+          placeholder="Search teams, players, FKF PL, EPL, sports..."
+          class="w-full rounded-xl bg-input border border-crisp pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:border-[#5BA4D9]"
+        />
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="7"/></svg>
+        </span>
+      </div>
+      <div id="mobile-search-results" class="mt-2 max-h-72 overflow-y-auto space-y-1.5"></div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN APPLICATION WORKSPACE
+       ======================================================================== -->
+  <main id="app-main" class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-28 lg:pb-16 min-h-[82vh]">
+    <!-- Dynamic Views Rendered cleanly by js/app.js -->
+  </main>
+
+  <!-- Desktop Footer -->
+  <footer class="hidden lg:block border-t border-theme py-8 mt-8">
+    <div class="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-muted-theme">
+      <div class="flex items-center gap-3">
+        <span class="monte-logo-frame h-8 w-8 block">
+          <img src="./assets/monte-logo.jpg" alt="MONTE Logo" class="h-full w-full object-cover" />
+        </span>
+        <span><strong class="text-main">MONTE SPORTS</strong> | All-Sports Live Hub (Kenya Spotlight &amp; 14+ World Sports)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="button" data-nav-view="leagues" class="hover:text-sky-theme font-semibold">Standings &amp; Brackets</button>
+        <button type="button" data-nav-view="predictions" class="hover:text-sky-theme font-semibold">Squad Predictions</button>
+        <button type="button" data-nav-view="news" class="hover:text-sky-theme font-semibold">Sports News</button>
+        <button type="button" data-nav-view="reporter" class="hover:text-sky-theme font-semibold">1-Tap Reporter Console</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MOBILE FIXED 5-TAB BOTTOM NAVIGATION BAR (Pure Vector SVG Icons)
+       ======================================================================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-bottom-nav" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
+      <button type="button" data-mobile-tab="home" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </button>
+
+      <button type="button" data-mobile-tab="live" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="3"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49"/><path d="M7.76 16.24a6 6 0 0 1 0-8.49"/></svg>
+        <span>Live</span>
+        <span id="mobile-live-count" class="absolute top-1.5 right-4 px-1.5 rounded-full bg-rose-600 text-white text-[9px] font-black">0</span>
+      </button>
+
+      <button type="button" data-mobile-tab="sports" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        <span>Sports</span>
+      </button>
+
+      <button type="button" data-mobile-tab="starred" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Starred</span>
+        <span id="mobile-starred-count" class="hidden absolute top-1.5 right-3 px-1.5 rounded-full bg-[#0C5DA5] text-white text-[9px] font-black">0</span>
+      </button>
+
+      <button type="button" data-mobile-tab="more" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        <span>More</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       PROFILE & MORE SLIDE-UP DRAWER
+       ======================================================================== -->
+  <div id="more-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div id="more-drawer-content" class="w-full sm:max-w-lg max-h-[88vh] overflow-y-auto card-3d rounded-b-none sm:rounded-2xl p-5 sm:p-6 drawer-sheet"></div>
+  </div>
+
+  <!-- ========================================================================
+       3D SPLIT-STAGE AUTHENTICATION MODAL (With Official MONTE Logo)
+       ======================================================================== -->
+  <div id="auth-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-4xl card-3d overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-enter my-auto">
+      <div class="lg:col-span-5 relative min-h-[230px] lg:min-h-[540px] p-6 sm:p-8 flex flex-col justify-between text-white bg-black">
+        <img
+          src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1400&q=80"
+          alt="Floodlit Stadium Night"
+          class="absolute inset-0 w-full h-full object-cover opacity-35"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-[#0C5DA5]/40"></div>
+
+        <div class="relative z-10 flex items-center gap-3">
+          <div class="monte-logo-frame h-14 w-14">
+            <img src="./assets/monte-logo.jpg" alt="MONTE Logo" class="h-full w-full object-cover" />
+          </div>
+          <div>
+            <span class="block text-lg font-black tracking-wider">MONTE <span class="text-[#5BA4D9]">SPORTS</span></span>
+            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0C5DA5]/35 text-[#78BCEB] border border-[#5BA4D9]/35">
+              KE Spotlight + 14 World Sports
+            </span>
+          </div>
+        </div>
+
+        <div class="relative z-10 space-y-3 my-4">
+          <h2 class="text-xl sm:text-2xl font-black leading-tight">Sync Your Starred Matches, Alerts &amp; Squad Predictions.</h2>
+          <ul class="space-y-2 text-xs text-slate-200">
+            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-[#5BA4D9]"></span> Auto-sync Guest starred matches across mobile and desktop</li>
+            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-[#5BA4D9]"></span> Instant goal, try and kickoff push alerts for your clubs</li>
+            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-[#5BA4D9]"></span> Free private Squad Prediction Leagues and Live Match Banter</li>
+          </ul>
+        </div>
+
+        <div class="relative z-10 text-[11px] text-slate-400">
+          Powered by Supabase Auth &amp; Realtime | Always Free for Fans
+        </div>
+      </div>
+
+      <div id="auth-stage-right" class="lg:col-span-7 p-5 sm:p-8 bg-card max-h-[82vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ALL 14 WORLD SPORTS DIRECTORY MODAL
+       ======================================================================== -->
+  <div id="sports-dir-backdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-5xl max-h-[88vh] overflow-y-auto card-3d p-5 sm:p-6 space-y-4 animate-enter">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">All 14 World Sports Directory</h2>
+          <p class="text-xs text-muted-theme">Select a sport hub or pin favorites to your personalized feed.</p>
+        </div>
+        <button type="button" id="close-sports-dir" class="h-9 w-9 rounded-xl btn-3d-secondary flex items-center justify-center text-sm font-black" aria-label="Close">X</button>
+      </div>
+      <div id="sports-dir-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       NEWS ARTICLE & VIDEO HIGHLIGHT READER MODAL
+       ======================================================================== -->
+  <div id="news-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div id="news-modal-body" class="w-full max-w-2xl max-h-[88vh] overflow-y-auto card-3d overflow-hidden animate-enter"></div>
+  </div>
+
+  <!-- ========================================================================
+       FLOATING LIVE TOAST ALERT STACK
+       ======================================================================== -->
+  <div id="toast-container" class="fixed top-20 right-3 sm:right-6 z-50 flex flex-col gap-2.5 w-[calc(100vw-1.5rem)] max-w-sm pointer-events-none"></div>
+
+  <!-- Modular Application Entrypoint -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
